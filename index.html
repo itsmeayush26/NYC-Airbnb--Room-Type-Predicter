@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Room Type Predictor for New York Listings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="hero">
+    <canvas id="skyline" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <button id="apiStatus" class="status" type="button" data-state="checking" title="Click to re-check the API">
+        <span class="dot"></span><span id="apiStatusText">Checking API…</span>
+      </button>
+      <h1>What kind of stay is this New York listing?</h1>
+      <p class="lede">Enter a listing's details. The model predicts whether it's an entire home, a private room or a shared room.</p>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <form id="predictForm" class="panel form" autocomplete="off">
+
+      <div class="presets">
+        <span class="presets-label">Start from an example</span>
+        <button type="button" class="chip" data-preset="home">Manhattan apartment</button>
+        <button type="button" class="chip" data-preset="private">Brooklyn room</button>
+        <button type="button" class="chip" data-preset="shared">Queens shared room</button>
+      </div>
+
+      <fieldset>
+        <legend>Location</legend>
+        <div class="row two">
+          <div class="field">
+            <label for="neighbourhood_group">Borough</label>
+            <select id="neighbourhood_group" name="neighbourhood_group" required>
+              <option value="" disabled selected>Choose a borough</option>
+              <option>Manhattan</option>
+              <option>Brooklyn</option>
+              <option>Queens</option>
+              <option>Bronx</option>
+              <option>Staten Island</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="neighbourhood">Neighbourhood</label>
+            <input id="neighbourhood" name="neighbourhood" list="neighbourhoodList" type="text" placeholder="Pick a borough first" required minlength="1" disabled>
+            <datalist id="neighbourhoodList"></datalist>
+          </div>
+        </div>
+        <div class="row two">
+          <div class="field">
+            <label for="latitude">Latitude</label>
+            <input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" placeholder="40.7580" required>
+          </div>
+          <div class="field">
+            <label for="longitude">Longitude</label>
+            <input id="longitude" name="longitude" type="number" step="any" min="-180" max="180" placeholder="-73.9855" required>
+          </div>
+        </div>
+        <p class="hint">Coordinates fill in when you pick a known neighbourhood. You can adjust them.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Pricing and stay rules</legend>
+        <div class="row two">
+          <div class="field">
+            <label for="price">Price per night</label>
+            <div class="prefix"><span>$</span>
+              <input id="price" name="price" type="number" step="any" min="0.01" placeholder="120" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="minimum_nights">Minimum nights</label>
+            <input id="minimum_nights" name="minimum_nights" type="number" step="1" min="1" max="365" placeholder="2" required>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Reviews and host activity</legend>
+        <div class="row two">
+          <div class="field">
+            <label for="number_of_reviews">Total reviews</label>
+            <input id="number_of_reviews" name="number_of_reviews" type="number" step="1" min="0" placeholder="30" required>
+          </div>
+          <div class="field">
+            <label for="reviews_per_month">Reviews per month</label>
+            <input id="reviews_per_month" name="reviews_per_month" type="number" step="0.01" min="0" placeholder="0.8" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="calculated_host_listings_count">Listings by this host</label>
+          <input id="calculated_host_listings_count" name="calculated_host_listings_count" type="number" step="1" min="0" placeholder="1" required>
+        </div>
+        <div class="field">
+          <div class="range-head">
+            <label for="availability_365">Days available this year</label>
+            <output id="availabilityOut" for="availability_365">180 days</output>
+          </div>
+          <input id="availability_365" name="availability_365" type="range" min="0" max="365" step="1" value="180">
+        </div>
+      </fieldset>
+
+      <details class="server">
+        <summary>Server settings</summary>
+        <div class="field">
+          <label for="apiUrl">API address</label>
+          <input id="apiUrl" type="url" value="http://127.0.0.1:8000" spellcheck="false">
+        </div>
+      </details>
+
+      <button id="submitBtn" class="primary" type="submit">
+        <span class="btn-label">Predict room type</span>
+        <span class="spinner" aria-hidden="true"></span>
+      </button>
+    </form>
+
+    <aside class="panel result" aria-live="polite">
+
+      <section id="stateEmpty" class="state">
+        <div class="tower ghost" aria-hidden="true"></div>
+        <h2>No prediction yet</h2>
+        <p>Fill in the listing and choose Predict room type. The result appears here.</p>
+      </section>
+
+      <section id="stateLoading" class="state" hidden>
+        <div class="tower loading" aria-hidden="true"></div>
+        <h2>Asking the model…</h2>
+        <p>Checking this listing against what it learned.</p>
+      </section>
+
+      <section id="stateError" class="state" hidden>
+        <div class="error-mark" aria-hidden="true">!</div>
+        <h2>Couldn't get a prediction</h2>
+        <p id="errorText"></p>
+        <button id="retryBtn" class="ghost-btn" type="button">Try again</button>
+      </section>
+
+      <section id="stateResult" class="state" hidden>
+        <div id="resultIcon" class="result-icon" aria-hidden="true"></div>
+        <p class="result-kicker">Predicted room type</p>
+        <h2 id="resultLabel" class="result-label"></h2>
+        <p id="resultBlurb" class="result-blurb"></p>
+
+        <div class="confidence">
+          <div id="tower" class="tower" aria-hidden="true"></div>
+          <div class="confidence-text">
+            <span id="confidenceValue" class="confidence-value">0%</span>
+            <span class="confidence-caption">model confidence</span>
+          </div>
+        </div>
+
+        <ul id="probList" class="probs"></ul>
+      </section>
+
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <p>Talks to your FastAPI backend at <code>POST /predict</code>.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
