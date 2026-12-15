@@ -1,5 +1,6 @@
 // Change this if your FastAPI server runs on another host or port.
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL ="https://nyc-airbnb-room-type-predicter-ayush.onrender.com";
+
 
 const form = document.getElementById("predictionForm");
 const submitButton = form.querySelector(".predict-btn");
