@@ -9,4 +9,4 @@ joblib>=1.3
 # Model_Pipeline.pkl, otherwise loading it can fail or behave differently.
 # Check it in your training environment with: python -c "import sklearn; print(sklearn.__version__)"
 # then pin it here, for example: scikit-learn==1.4.2
-scikit-learn
+scikit-learn==1.6.1
