@@ -1,12 +1,6 @@
-fastapi>=0.110
-uvicorn[standard]>=0.29
-pydantic>=2.6
-pandas>=2.0
-numpy>=1.26
-joblib>=1.3
-
-# IMPORTANT: install the same scikit-learn version you used to train
-# Model_Pipeline.pkl, otherwise loading it can fail or behave differently.
-# Check it in your training environment with: python -c "import sklearn; print(sklearn.__version__)"
-# then pin it here, for example: scikit-learn==1.4.2
+fastapi
+uvicorn[standard]
+pandas
+pydantic
+joblib
 scikit-learn==1.6.1
