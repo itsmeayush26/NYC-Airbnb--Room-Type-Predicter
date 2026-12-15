@@ -15,11 +15,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-COLUMNS=['id', 'name', 'host_id', 'host_name', 'neighbourhood_group',
-       'neighbourhood', 'latitude', 'longitude', 'room_type', 'price',
-       'minimum_nights', 'number_of_reviews', 'last_review',
-       'reviews_per_month', 'calculated_host_listings_count',
-       'availability_365']
+
+COLUMNS = ["latitude", "longitude", "price", "minimum_nights",
+    "number_of_reviews", "reviews_per_month",
+    "calculated_host_listings_count", "availability_365",
+    "neighbourhood_group", "neighbourhood",]
 
 model =joblib.load("Model_Pipeline.pkl")
 
